@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evaluación de desempeño · Performanze</title>
+<meta name="claude:search" content="Formulario de evaluación de desempeño de Performanze, ciclo Q1. Empleados y managers puntúan de 1 a 4 con ejemplos, con preguntas para marketing digital y desarrollo web. Las respuestas se guardan y las ve la persona que gestiona la evaluación. Parecido a una encuesta interna de feedback.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f5f6f9;--card:#fff;--ink:#1d2130;--mute:#5d6477;--line:#dde0e8;--acc:#2f3a8f;--acc-ink:#fff;--soft:#e8eafa;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161f;--card:#1c1f2b;--ink:#eceef5;--mute:#a0a7ba;--line:#33384a;--acc:#9aa6ff;--acc-ink:#14161f;--soft:#2a2f52;--bad:#ff8a80}}
+:root[data-theme="dark"]{--bg:#14161f;--card:#1c1f2b;--ink:#eceef5;--mute:#a0a7ba;--line:#33384a;--acc:#9aa6ff;--acc-ink:#14161f;--soft:#2a2f52;--bad:#ff8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:700}
+h2{font-size:18px;margin:0 0 4px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 180px;padding:12px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:500 16px Manrope,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+label.f{display:block;font-weight:500;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Manrope,system-ui,sans-serif}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.q{padding:16px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-weight:500}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.scale label{display:block;text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 4px;cursor:pointer;font-size:14px;line-height:1.3}
+.scale label b{display:block;font-size:18px}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label:has(input:checked){background:var(--soft);border-color:var(--acc);color:var(--ink)}
+.scale label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.btn{padding:12px 20px;border:0;border-radius:8px;background:var(--acc);color:var(--acc-ink);font:700 16px Manrope,system-ui,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.err{color:var(--bad);margin:10px 0 0;font-size:14px;min-height:1em}
+.hint{color:var(--mute);font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.wrap{overflow-x:auto}
+details{margin:0}
+details summary{cursor:pointer;color:var(--acc)}
+.det{margin:8px 0 0;font-size:14px;color:var(--mute);white-space:pre-wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Evaluación de desempeño</h1>
+<p class="sub">Performanze, ciclo Q1</p>
+
+<section id="gate" class="card" hidden></section>
+
+<div id="app" hidden>
+<section class="card">
+<h2>¿Quién eres en esta evaluación?</h2>
+<div class="seg" id="roleSeg">
+<button type="button" data-r="empleado" aria-pressed="true">Soy empleado/a</button>
+<button type="button" data-r="manager" aria-pressed="false">Soy manager</button>
+</div>
+</section>
+
+<section class="card" id="form">
+<h2 id="formTitle">Tu autoevaluación</h2>
+<p class="hint" id="formHint">Puntúa de 1 a 4 y añade un ejemplo concreto en cada punto.</p>
+<label class="f" for="nombre">Tu nombre</label>
+<input type="text" id="nombre" autocomplete="name">
+<label class="f" for="depto">Departamento</label>
+<select id="depto"><option value="">Elige uno</option><option>Marketing digital</option><option>Desarrollo web</option></select>
+<div id="evalWrap" hidden>
+<label class="f" for="evaluado">Persona evaluada</label>
+<input type="text" id="evaluado">
+</div>
+<div id="qs"></div>
+<label class="f" for="fort">Principales fortalezas en este ciclo</label>
+<textarea id="fort"></textarea>
+<label class="f" for="mej">Qué debería mejorar</label>
+<textarea id="mej"></textarea>
+<label class="f" for="obj">Objetivos propuestos para el próximo ciclo</label>
+<textarea id="obj"></textarea>
+<p class="err" id="err" role="alert"></p>
+<button type="button" class="btn" id="send">Enviar evaluación</button>
+</section>
+
+<section class="card" id="done" hidden>
+<h2>Evaluación enviada</h2>
+<p class="hint" id="doneTxt">Gracias, ya está guardada.</p>
+<p><button type="button" class="btn alt" id="again">Enviar otra</button></p>
+</section>
+
+<section class="card" id="admin" hidden>
+<h2>Respuestas recibidas</h2>
+<p class="hint" id="adminHint">Cargando…</p>
+<p><button type="button" class="btn alt" id="csv" hidden>Descargar CSV</button></p>
+<div class="wrap"><table id="tbl" hidden><thead><tr><th>Fecha</th><th>Rol</th><th>Nombre</th><th>Evaluado</th><th>Media</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+</main>
+<script>
+var SCALE=[["1","Por debajo"],["2","En desarrollo"],["3","Cumple"],["4","Supera"]];
+var COMMON=[["calidad","Calidad del trabajo"],["plazos","Cumplimiento de plazos"],["comunicacion","Comunicación y colaboración"],["iniciativa","Iniciativa y autonomía"],["aprendizaje","Aprendizaje y mejora"]];
+var BYDEPT={"Marketing digital":[["resultados","Resultados de campañas frente a objetivos"],["analitica","Análisis de datos y optimización"]],"Desarrollo web":[["codigo","Calidad del código y revisiones"],["entrega","Estimación y entrega de proyectos"]]};
+var role="empleado",db=null,uid=null,isAdmin=false,sent=0;
+var $=function(i){return document.getElementById(i)};
+
+function gate(msg){var g=$("gate");g.textContent=msg;g.hidden=false}
+function questions(){
+  var d=$("depto").value,list=COMMON.concat(BYDEPT[d]||[]),box=$("qs"),keep={};
+  box.querySelectorAll("input:checked").forEach(function(i){keep[i.name]=i.value});
+  box.querySelectorAll("textarea").forEach(function(t){keep["t_"+t.name]=t.value});
+  box.textContent="";
+  list.forEach(function(q){
+    var w=document.createElement("div");w.className="q";
+    var p=document.createElement("p");p.textContent=q[1];w.appendChild(p);
+    var s=document.createElement("div");s.className="scale";s.setAttribute("role","radiogroup");s.setAttribute("aria-label",q[1]);
+    SCALE.forEach(function(o){
+      var l=document.createElement("label"),i=document.createElement("input");
+      i.type="radio";i.name=q[0];i.value=o[0];if(keep[q[0]]===o[0])i.checked=true;
+      var b=document.createElement("b");b.textContent=o[0];
+      l.appendChild(i);l.appendChild(b);l.appendChild(document.createTextNode(o[1]));s.appendChild(l);
+    });
+    w.appendChild(s);
+    var t=document.createElement("textarea");t.name=q[0];t.setAttribute("aria-label","Ejemplo para "+q[1]);t.placeholder="Ejemplo concreto";
+    if(keep["t_"+q[0]])t.value=keep["t_"+q[0]];
+    w.appendChild(t);box.appendChild(w);
+  });
+}
+function setRole(r){
+  role=r;
+  document.querySelectorAll("#roleSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.r===r?"true":"false")});
+  var m=r==="manager";
+  $("evalWrap").hidden=!m;
+  $("formTitle").textContent=m?"Evaluación de tu equipo":"Tu autoevaluación";
+  $("formHint").textContent=m?"Rellena un formulario por cada persona de tu equipo. Puntúa de 1 a 4 con un ejemplo concreto.":"Puntúa de 1 a 4 y añade un ejemplo concreto en cada punto.";
+  $("nombre").previousElementSibling.textContent=m?"Tu nombre (manager)":"Tu nombre";
+}
+function collect(){
+  var scores={},ej={},ok=true;
+  document.querySelectorAll("#qs .q").forEach(function(q){
+    var c=q.querySelector("input:checked"),t=q.querySelector("textarea"),k=t.name;
+    if(c)scores[k]=Number(c.value);else ok=false;
+    ej[k]=t.value.trim();
+  });
+  return {ok:ok,scores:scores,ej:ej};
+}
+async function send(){
+  var err=$("err");err.textContent="";
+  var n=$("nombre").value.trim(),d=$("depto").value,ev=$("evaluado").value.trim();
+  if(!n){err.textContent="Escribe tu nombre.";return}
+  if(!d){err.textContent="Elige tu departamento.";return}
+  if(role==="manager"&&!ev){err.textContent="Escribe el nombre de la persona evaluada.";return}
+  var c=collect();
+  if(!c.ok){err.textContent="Falta puntuar de 1 a 4 en alguna pregunta.";return}
+  if(!db||!uid){err.textContent="No se puede guardar ahora mismo. Abre la página con tu sesión de Claude.";return}
+  var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim()};
+  var btn=$("send");btn.disabled=true;
+  try{
+    var ref=db.doc("responses/"+uid),cur=[];
+    var s=await ref.get();
+    if(s.exists)cur=Array.from(s.data().entries||[]);
+    cur.push(entry);
+    await ref.set({entries:cur});
+    $("form").hidden=true;$("done").hidden=false;
+    $("again").hidden=role!=="manager";
+    $("doneTxt").textContent="Gracias, la evaluación de "+entry.evaluado+" está guardada.";
+  }catch(e){err.textContent="No se ha podido guardar. Inténtalo de nuevo en unos segundos."}
+  btn.disabled=false;
+}
+function reset(){
+  ["evaluado","fort","mej","obj"].forEach(function(i){$(i).value=""});
+  $("qs").querySelectorAll("input:checked").forEach(function(i){i.checked=false});
+  $("qs").querySelectorAll("textarea").forEach(function(t){t.value=""});
+  $("done").hidden=true;$("form").hidden=false;window.scrollTo(0,0);
+}
+var rows=[];
+function avg(s){var v=Object.keys(s).map(function(k){return s[k]});return v.length?(v.reduce(function(a,b){return a+b},0)/v.length):0}
+function renderAdmin(){
+  var tb=$("tbl").querySelector("tbody");tb.textContent="";
+  rows.sort(function(a,b){return a.ts<b.ts?1:-1});
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    [new Date(r.ts).toLocaleDateString("es-ES"),r.rol==="manager"?"Manager":"Empleado/a",r.nombre,r.rol==="manager"?r.evaluado:"Autoevaluación",avg(r.scores).toFixed(1)].forEach(function(v){
+      var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    var td=document.createElement("td"),dt=document.createElement("details"),sm=document.createElement("summary"),dv=document.createElement("div");
+    sm.textContent="Ver";dv.className="det";
+    var lines=[r.depto];
+    Object.keys(r.scores).forEach(function(k){lines.push(k+": "+r.scores[k]+(r.ejemplos&&r.ejemplos[k]?" — "+r.ejemplos[k]:""))});
+    if(r.fortalezas)lines.push("Fortalezas: "+r.fortalezas);
+    if(r.mejorar)lines.push("Mejorar: "+r.mejorar);
+    if(r.objetivos)lines.push("Objetivos: "+r.objetivos);
+    dv.textContent=lines.join("\n");
+    dt.appendChild(sm);dt.appendChild(dv);td.appendChild(dt);tr.appendChild(td);tb.appendChild(tr);
+  });
+  $("tbl").hidden=!rows.length;$("csv").hidden=!rows.length;
+  $("adminHint").textContent=rows.length?rows.length+" respuestas guardadas. Solo las ves tú.":"Todavía no hay respuestas.";
+}
+function csvCell(v){v=String(v==null?"":v);return '"'+v.replace(/"/g,'""')+'"'}
+async function exportCsv(){
+  var keys={};rows.forEach(function(r){Object.keys(r.scores).forEach(function(k){keys[k]=1})});
+  var ks=Object.keys(keys),head=["fecha","rol","nombre","departamento","evaluado"].concat(ks.map(function(k){return "nota_"+k}),ks.map(function(k){return "ejemplo_"+k}),["fortalezas","mejorar","objetivos"]);
+  var out=[head.map(csvCell).join(",")];
+  rows.forEach(function(r){out.push([r.ts,r.rol,r.nombre,r.depto,r.evaluado].concat(ks.map(function(k){return r.scores[k]}),ks.map(function(k){return r.ejemplos&&r.ejemplos[k]}),[r.fortalezas,r.mejorar,r.objetivos]).map(csvCell).join(","))});
+  try{var dl=await claude.use("downloads");if(dl)await dl.save({filename:"respuestas-evaluacion.csv",data:"\ufeff"+out.join("\n")})}catch(e){}
+}
+function watch(){
+  var t=setTimeout(function(){$("adminHint").textContent="No se pueden cargar las respuestas ahora mismo."},10000);
+  db.collection("responses").onSnapshot(function(snap){
+    if(!snap.metadata||!snap.metadata.fromCache)clearTimeout(t);
+    rows=[];
+    snap.docs.forEach(function(d){var e=d.data().entries;if(e)Array.from(e).forEach(function(x){rows.push(x)})});
+    renderAdmin();
+  },function(){clearTimeout(t);$("adminHint").textContent="No tienes permiso para ver las respuestas."});
+}
+(async function(){
+  document.querySelectorAll("#roleSeg button").forEach(function(b){b.addEventListener("click",function(){setRole(b.dataset.r)})});
+  $("depto").addEventListener("change",questions);
+  $("send").addEventListener("click",send);
+  $("again").addEventListener("click",reset);
+  $("csv").addEventListener("click",exportCsv);
+  questions();
+  $("app").hidden=false;
+  try{
+    db=await claude.use("db");
+    var user=await claude.use("user");
+    if(user){uid=await user.id();isAdmin=(await user.canEdit())===true}
+  }catch(e){}
+  if(!db||!uid){gate("Para enviar la evaluación abre esta página con tu sesión de Claude. Si no puedes, pide acceso a quien te la ha enviado.")}
+  if(isAdmin&&db){$("admin").hidden=false;watch()}
+})();
+</script>
+</body>
+</html>
