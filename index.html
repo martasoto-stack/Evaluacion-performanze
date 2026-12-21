@@ -68,11 +68,15 @@ details summary{cursor:pointer;color:var(--acc)}
 <p class="hint" id="formHint">Puntúa de 1 a 4 y añade un ejemplo concreto en cada punto.</p>
 <label class="f" for="nombre">Tu nombre</label>
 <input type="text" id="nombre" autocomplete="name">
+<label class="f" for="correo">Tu correo de Performanze</label>
+<input type="email" id="correo" autocomplete="email" placeholder="nombre@performanze.com">
 <label class="f" for="depto">Departamento</label>
-<select id="depto"><option value="">Elige uno</option><option>Marketing digital</option><option>Desarrollo web</option></select>
+<select id="depto"><option value="">Elige uno</option></select>
 <div id="evalWrap" hidden>
 <label class="f" for="evaluado">Persona evaluada</label>
 <input type="text" id="evaluado">
+<label class="f" for="correo_ev">Correo de Performanze de la persona evaluada</label>
+<input type="email" id="correo_ev" placeholder="nombre@performanze.com">
 </div>
 <div id="qs"></div>
 <label class="f" for="fort">Principales fortalezas en este ciclo</label>
@@ -81,6 +85,8 @@ details summary{cursor:pointer;color:var(--acc)}
 <textarea id="mej"></textarea>
 <label class="f" for="obj">Objetivos propuestos para el próximo ciclo</label>
 <textarea id="obj"></textarea>
+<div id="fbWrap"><label class="f" for="fbm">¿Qué te gustaría que tu manager hiciera más, menos o distinto?</label>
+<textarea id="fbm"></textarea></div>
 <p class="err" id="err" role="alert"></p>
 <button type="button" class="btn" id="send">Enviar evaluación</button>
 </section>
@@ -96,7 +102,7 @@ details summary{cursor:pointer;color:var(--acc)}
 <script>
 var SCALE=[["1","Por debajo"],["2","En desarrollo"],["3","Cumple"],["4","Supera"]];
 var COMMON=[["calidad","Calidad del trabajo"],["plazos","Cumplimiento de plazos"],["comunicacion","Comunicación y colaboración"],["iniciativa","Iniciativa y autonomía"],["aprendizaje","Aprendizaje y mejora"]];
-var BYDEPT={"Marketing digital":[["resultados","Resultados de campañas frente a objetivos"],["analitica","Análisis de datos y optimización"]],"Desarrollo web":[["codigo","Calidad del código y revisiones"],["entrega","Estimación y entrega de proyectos"]]};
+var BYDEPT={"Finanzas": [["rigor", "Rigor y precisión en las cifras"], ["reporting", "Cierres, previsiones y reporting"], ["control", "Cumplimiento y control interno"]], "People": [["talento", "Atracción y desarrollo del talento"], ["clima", "Cultura y clima del equipo"], ["conflictos", "Escucha y gestión de conflictos"]], "Marketing": [["campanas", "Resultados de campañas frente a objetivos"], ["marca", "Coherencia de marca y mensaje"], ["contenido", "Calidad y creatividad del contenido"]], "Digital": [["kpis", "Resultados frente a KPIs digitales"], ["optimiza", "Análisis de datos y optimización"], ["herramientas", "Dominio de herramientas y medición"]], "Diseño": [["creatividad", "Creatividad y calidad visual"], ["sistema", "Coherencia con el sistema de diseño"], ["iteracion", "Gestión del feedback e iteración"]], "Tecnología": [["codigo", "Calidad del código y revisiones"], ["arquitectura", "Arquitectura y buenas prácticas"], ["fiabilidad", "Fiabilidad y resolución de incidencias"]], "Delivery": [["planificacion", "Planificación y seguimiento de proyectos"], ["riesgos", "Gestión de riesgos y bloqueos"], ["coordinacion", "Coordinación entre equipos y cliente"]], "Revenue": [["pipeline", "Gestión del pipeline y objetivos"], ["negociacion", "Relación con cliente y negociación"], ["forecast", "Previsión y rigor en el CRM"]], "Sector Público": [["normativa", "Conocimiento de normativa y licitaciones"], ["propuestas", "Calidad de propuestas y documentación"], ["instituciones", "Relación con instituciones y clientes públicos"]]};
 var role="empleado";
 var SCRIPT_URL="https://script.google.com/macros/s/AKfycby-NLpbi7Z8MpK9-1K2sdCzOyjO4hxI3eBgXYdbVXyPgt9XmJ4z7Mzk19i57oYB3roU6g/exec";
 var $=function(i){return document.getElementById(i)};
@@ -128,6 +134,8 @@ function setRole(r){
   document.querySelectorAll("#roleSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.r===r?"true":"false")});
   var m=r==="manager";
   $("evalWrap").hidden=!m;
+  $("fbWrap").hidden=m;
+  document.querySelector('label[for="depto"]').textContent=m?"Departamento de la persona evaluada":"Departamento";
   $("formTitle").textContent=m?"Evaluación de tu equipo":"Tu autoevaluación";
   $("formHint").textContent=m?"Rellena un formulario por cada persona de tu equipo. Puntúa de 1 a 4 con un ejemplo concreto.":"Puntúa de 1 a 4 y añade un ejemplo concreto en cada punto.";
   $("nombre").previousElementSibling.textContent=m?"Tu nombre (manager)":"Tu nombre";
@@ -147,10 +155,15 @@ async function send(){
   if(!n){err.textContent="Escribe tu nombre.";return}
   if(!d){err.textContent="Elige tu departamento.";return}
   if(role==="manager"&&!ev){err.textContent="Escribe el nombre de la persona evaluada.";return}
+  var RE=/^[^\s@]+@performanze\.com$/;
+  var cm=$("correo").value.trim().toLowerCase();
+  if(!RE.test(cm)){err.textContent="Escribe tu correo de Performanze (nombre@performanze.com).";return}
+  var cev=role==="manager"?$("correo_ev").value.trim().toLowerCase():cm;
+  if(!RE.test(cev)){err.textContent="Escribe el correo de Performanze de la persona evaluada.";return}
   var c=collect();
   if(!c.ok){err.textContent="Falta puntuar de 1 a 4 en alguna pregunta.";return}
   if(SCRIPT_URL.indexOf("https://")!==0){err.textContent="Falta conectar el formulario con la hoja de Google.";return}
-  var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim()};
+  var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,correo:cm,correo_evaluado:cev,scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim(),feedback_manager:role==="empleado"?$("fbm").value.trim():""};
   var btn=$("send");btn.disabled=true;
   try{
     await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(entry)});
@@ -161,7 +174,7 @@ async function send(){
   btn.disabled=false;
 }
 function reset(){
-  ["evaluado","fort","mej","obj"].forEach(function(i){$(i).value=""});
+  ["evaluado","correo_ev","fbm","fort","mej","obj"].forEach(function(i){$(i).value=""});
   $("qs").querySelectorAll("input:checked").forEach(function(i){i.checked=false});
   $("qs").querySelectorAll("textarea").forEach(function(t){t.value=""});
   $("done").hidden=true;$("form").hidden=false;window.scrollTo(0,0);
@@ -170,6 +183,7 @@ document.querySelectorAll("#roleSeg button").forEach(function(b){b.addEventListe
 $("depto").addEventListener("change",questions);
 $("send").addEventListener("click",send);
 $("again").addEventListener("click",reset);
+Object.keys(BYDEPT).forEach(function(n){var o=document.createElement("option");o.textContent=n;o.value=n;$("depto").appendChild(o)});
 questions();
 $("app").hidden=false;
 </script>
