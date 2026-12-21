@@ -91,19 +91,14 @@ details summary{cursor:pointer;color:var(--acc)}
 <p><button type="button" class="btn alt" id="again">Enviar otra</button></p>
 </section>
 
-<section class="card" id="admin" hidden>
-<h2>Respuestas recibidas</h2>
-<p class="hint" id="adminHint">Cargando…</p>
-<p><button type="button" class="btn alt" id="csv" hidden>Descargar CSV</button></p>
-<div class="wrap"><table id="tbl" hidden><thead><tr><th>Fecha</th><th>Rol</th><th>Nombre</th><th>Evaluado</th><th>Media</th><th></th></tr></thead><tbody></tbody></table></div>
-</section>
 </div>
 </main>
 <script>
 var SCALE=[["1","Por debajo"],["2","En desarrollo"],["3","Cumple"],["4","Supera"]];
 var COMMON=[["calidad","Calidad del trabajo"],["plazos","Cumplimiento de plazos"],["comunicacion","Comunicación y colaboración"],["iniciativa","Iniciativa y autonomía"],["aprendizaje","Aprendizaje y mejora"]];
 var BYDEPT={"Marketing digital":[["resultados","Resultados de campañas frente a objetivos"],["analitica","Análisis de datos y optimización"]],"Desarrollo web":[["codigo","Calidad del código y revisiones"],["entrega","Estimación y entrega de proyectos"]]};
-var role="empleado",db=null,uid=null,isAdmin=false,sent=0;
+var role="empleado";
+var SCRIPT_URL="https://script.google.com/a/macros/performanze.com/s/AKfycbyU1Bc-CYcpXxhXZL2-k1xC048StQrdC3tcDbZBWb2y6dvfHZOH7RMkhddy9SiOIW4v9A/exec";
 var $=function(i){return document.getElementById(i)};
 
 function gate(msg){var g=$("gate");g.textContent=msg;g.hidden=false}
@@ -154,15 +149,11 @@ async function send(){
   if(role==="manager"&&!ev){err.textContent="Escribe el nombre de la persona evaluada.";return}
   var c=collect();
   if(!c.ok){err.textContent="Falta puntuar de 1 a 4 en alguna pregunta.";return}
-  if(!db||!uid){err.textContent="No se puede guardar ahora mismo. Abre la página con tu sesión de Claude.";return}
+  if(SCRIPT_URL.indexOf("https://")!==0){err.textContent="Falta conectar el formulario con la hoja de Google.";return}
   var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim()};
   var btn=$("send");btn.disabled=true;
   try{
-    var ref=db.doc("responses/"+uid),cur=[];
-    var s=await ref.get();
-    if(s.exists)cur=Array.from(s.data().entries||[]);
-    cur.push(entry);
-    await ref.set({entries:cur});
+    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(entry)});
     $("form").hidden=true;$("done").hidden=false;
     $("again").hidden=role!=="manager";
     $("doneTxt").textContent="Gracias, la evaluación de "+entry.evaluado+" está guardada.";
@@ -175,61 +166,12 @@ function reset(){
   $("qs").querySelectorAll("textarea").forEach(function(t){t.value=""});
   $("done").hidden=true;$("form").hidden=false;window.scrollTo(0,0);
 }
-var rows=[];
-function avg(s){var v=Object.keys(s).map(function(k){return s[k]});return v.length?(v.reduce(function(a,b){return a+b},0)/v.length):0}
-function renderAdmin(){
-  var tb=$("tbl").querySelector("tbody");tb.textContent="";
-  rows.sort(function(a,b){return a.ts<b.ts?1:-1});
-  rows.forEach(function(r){
-    var tr=document.createElement("tr");
-    [new Date(r.ts).toLocaleDateString("es-ES"),r.rol==="manager"?"Manager":"Empleado/a",r.nombre,r.rol==="manager"?r.evaluado:"Autoevaluación",avg(r.scores).toFixed(1)].forEach(function(v){
-      var td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
-    var td=document.createElement("td"),dt=document.createElement("details"),sm=document.createElement("summary"),dv=document.createElement("div");
-    sm.textContent="Ver";dv.className="det";
-    var lines=[r.depto];
-    Object.keys(r.scores).forEach(function(k){lines.push(k+": "+r.scores[k]+(r.ejemplos&&r.ejemplos[k]?" — "+r.ejemplos[k]:""))});
-    if(r.fortalezas)lines.push("Fortalezas: "+r.fortalezas);
-    if(r.mejorar)lines.push("Mejorar: "+r.mejorar);
-    if(r.objetivos)lines.push("Objetivos: "+r.objetivos);
-    dv.textContent=lines.join("\n");
-    dt.appendChild(sm);dt.appendChild(dv);td.appendChild(dt);tr.appendChild(td);tb.appendChild(tr);
-  });
-  $("tbl").hidden=!rows.length;$("csv").hidden=!rows.length;
-  $("adminHint").textContent=rows.length?rows.length+" respuestas guardadas. Solo las ves tú.":"Todavía no hay respuestas.";
-}
-function csvCell(v){v=String(v==null?"":v);return '"'+v.replace(/"/g,'""')+'"'}
-async function exportCsv(){
-  var keys={};rows.forEach(function(r){Object.keys(r.scores).forEach(function(k){keys[k]=1})});
-  var ks=Object.keys(keys),head=["fecha","rol","nombre","departamento","evaluado"].concat(ks.map(function(k){return "nota_"+k}),ks.map(function(k){return "ejemplo_"+k}),["fortalezas","mejorar","objetivos"]);
-  var out=[head.map(csvCell).join(",")];
-  rows.forEach(function(r){out.push([r.ts,r.rol,r.nombre,r.depto,r.evaluado].concat(ks.map(function(k){return r.scores[k]}),ks.map(function(k){return r.ejemplos&&r.ejemplos[k]}),[r.fortalezas,r.mejorar,r.objetivos]).map(csvCell).join(","))});
-  try{var dl=await claude.use("downloads");if(dl)await dl.save({filename:"respuestas-evaluacion.csv",data:"\ufeff"+out.join("\n")})}catch(e){}
-}
-function watch(){
-  var t=setTimeout(function(){$("adminHint").textContent="No se pueden cargar las respuestas ahora mismo."},10000);
-  db.collection("responses").onSnapshot(function(snap){
-    if(!snap.metadata||!snap.metadata.fromCache)clearTimeout(t);
-    rows=[];
-    snap.docs.forEach(function(d){var e=d.data().entries;if(e)Array.from(e).forEach(function(x){rows.push(x)})});
-    renderAdmin();
-  },function(){clearTimeout(t);$("adminHint").textContent="No tienes permiso para ver las respuestas."});
-}
-(async function(){
-  document.querySelectorAll("#roleSeg button").forEach(function(b){b.addEventListener("click",function(){setRole(b.dataset.r)})});
-  $("depto").addEventListener("change",questions);
-  $("send").addEventListener("click",send);
-  $("again").addEventListener("click",reset);
-  $("csv").addEventListener("click",exportCsv);
-  questions();
-  $("app").hidden=false;
-  try{
-    db=await claude.use("db");
-    var user=await claude.use("user");
-    if(user){uid=await user.id();isAdmin=(await user.canEdit())===true}
-  }catch(e){}
-  if(!db||!uid){gate("Para enviar la evaluación abre esta página con tu sesión de Claude. Si no puedes, pide acceso a quien te la ha enviado.")}
-  if(isAdmin&&db){$("admin").hidden=false;watch()}
-})();
+document.querySelectorAll("#roleSeg button").forEach(function(b){b.addEventListener("click",function(){setRole(b.dataset.r)})});
+$("depto").addEventListener("change",questions);
+$("send").addEventListener("click",send);
+$("again").addEventListener("click",reset);
+questions();
+$("app").hidden=false;
 </script>
 </body>
 </html>
