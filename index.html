@@ -45,6 +45,7 @@ details{margin:0}
 details summary{cursor:pointer;color:var(--acc)}
 .det{margin:8px 0 0;font-size:14px;color:var(--mute);white-space:pre-wrap}
 [hidden]{display:none!important}
+.leg{background:var(--bg);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}.leg p{margin:2px 0}
 </style>
 </head>
 <body>
@@ -66,6 +67,7 @@ details summary{cursor:pointer;color:var(--acc)}
 <section class="card" id="form">
 <h2 id="formTitle">Tu autoevaluación</h2>
 <p class="hint" id="formHint">Puntúa de 1 a 4 y añade un ejemplo concreto en cada punto.</p>
+<div class="leg"><p><b>1 Por debajo:</b> no alcanza lo esperado de forma sostenida.</p><p><b>2 En desarrollo:</b> alcanza parte de lo esperado y necesita apoyo.</p><p><b>3 Cumple:</b> alcanza lo esperado de forma consistente.</p><p><b>4 Supera:</b> supera lo esperado y es referencia para otros.</p><p>Con un 1 o un 4 el ejemplo es obligatorio.</p></div>
 <label class="f" for="nombre">Tu nombre</label>
 <input type="text" id="nombre" autocomplete="name">
 <label class="f" for="correo">Tu correo de Performanze</label>
@@ -87,6 +89,8 @@ details summary{cursor:pointer;color:var(--acc)}
 <textarea id="obj"></textarea>
 <div id="fbWrap"><label class="f" for="fbm">¿Qué te gustaría que tu manager hiciera más, menos o distinto?</label>
 <textarea id="fbm"></textarea></div>
+<label class="f" for="codigo">Código de acceso</label>
+<input type="text" id="codigo" autocomplete="off">
 <p class="err" id="err" role="alert"></p>
 <button type="button" class="btn" id="send">Enviar evaluación</button>
 </section>
@@ -141,13 +145,13 @@ function setRole(r){
   $("nombre").previousElementSibling.textContent=m?"Tu nombre (manager)":"Tu nombre";
 }
 function collect(){
-  var scores={},ej={},ok=true;
+  var scores={},ej={},ok=true,need=false;
   document.querySelectorAll("#qs .q").forEach(function(q){
     var c=q.querySelector("input:checked"),t=q.querySelector("textarea"),k=t.name;
     if(c)scores[k]=Number(c.value);else ok=false;
-    ej[k]=t.value.trim();
+    ej[k]=t.value.trim();if(c&&(c.value==="1"||c.value==="4")&&!ej[k])need=true;
   });
-  return {ok:ok,scores:scores,ej:ej};
+  return {ok:ok,need:need,scores:scores,ej:ej};
 }
 async function send(){
   var err=$("err");err.textContent="";
@@ -162,15 +166,22 @@ async function send(){
   if(!RE.test(cev)){err.textContent="Escribe el correo de Performanze de la persona evaluada.";return}
   var c=collect();
   if(!c.ok){err.textContent="Falta puntuar de 1 a 4 en alguna pregunta.";return}
+  if(c.need){err.textContent="Añade un ejemplo en las preguntas con nota 1 o 4.";return}
   if(SCRIPT_URL.indexOf("https://")!==0){err.textContent="Falta conectar el formulario con la hoja de Google.";return}
-  var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,correo:cm,correo_evaluado:cev,scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim(),feedback_manager:role==="empleado"?$("fbm").value.trim():""};
+  if(!$("codigo").value.trim()){err.textContent="Escribe el código de acceso.";return}
+  var entry={ts:new Date().toISOString(),rol:role,nombre:n,depto:d,evaluado:role==="manager"?ev:n,correo:cm,correo_evaluado:cev,codigo:$("codigo").value.trim(),scores:c.scores,ejemplos:c.ej,fortalezas:$("fort").value.trim(),mejorar:$("mej").value.trim(),objetivos:$("obj").value.trim(),feedback_manager:role==="empleado"?$("fbm").value.trim():""};
   var btn=$("send");btn.disabled=true;
   try{
-    await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(entry)});
+    var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},20000);
+    var res=await fetch(SCRIPT_URL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(entry)});
+    clearTimeout(tm);
+    var out=(await res.text()).trim();
+    if(out==="codigo"){err.textContent="El código de acceso no es correcto.";btn.disabled=false;return}
+    if(out!=="ok")throw new Error("sin confirmar");
     $("form").hidden=true;$("done").hidden=false;
     $("again").hidden=role!=="manager";
     $("doneTxt").textContent="Gracias, la evaluación de "+entry.evaluado+" está guardada.";
-  }catch(e){err.textContent="No se ha podido guardar. Inténtalo de nuevo en unos segundos."}
+  }catch(e){err.textContent="No hemos podido confirmar el envío. Inténtalo de nuevo; si ya se había guardado, contará la última."}
   btn.disabled=false;
 }
 function reset(){
