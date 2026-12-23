@@ -18,7 +18,7 @@ h2{font-size:18px;margin:0 0 4px}
 .hint{font-size:15px;margin:0 0 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:0 0 16px}
 label.f{display:block;font-weight:500;margin:14px 0 6px}
-input[type=email],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Manrope,system-ui,sans-serif}
+input[type=email],input[type=date],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Manrope,system-ui,sans-serif}
 textarea{min-height:76px;resize:vertical}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .q{padding:16px 0;border-top:1px solid var(--line)}
@@ -37,6 +37,7 @@ textarea{min-height:76px;resize:vertical}
 .err{color:var(--bad);margin:10px 0 0;font-size:14px;min-height:1em}
 .leg{background:var(--bg);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:14px}.leg p{margin:2px 0}
 .task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.na{display:block;margin:6px 0 8px;font-size:14px;color:var(--mute)}
 .done{color:var(--ok);font-weight:700;white-space:nowrap}
 [hidden]{display:none!important}
 </style>
@@ -48,8 +49,8 @@ textarea{min-height:76px;resize:vertical}
 
 <section class="card" id="login">
 <h2>Identifícate</h2>
-<p class="hint">Escribe tu correo de Performanze y verás lo que tienes que enviar.</p>
-<label class="f" for="correo">Tu correo de Performanze</label>
+<p class="hint">Escribe tu correo de trabajo y verás lo que tienes que enviar.</p>
+<label class="f" for="correo">Tu correo de trabajo</label>
 <input type="email" id="correo" autocomplete="email" placeholder="nombre@performanze.com">
 <p class="err" id="e1" role="alert"></p>
 <button type="button" class="btn" id="go">Continuar</button>
@@ -73,18 +74,33 @@ textarea{min-height:76px;resize:vertical}
 <textarea id="mej"></textarea>
 <label class="f" for="obj">Objetivos propuestos para el próximo ciclo</label>
 <textarea id="obj"></textarea>
-<div id="fbWrap"><label class="f" for="fbm">¿Qué te gustaría que tu manager hiciera más, menos o distinto?</label>
-<textarea id="fbm"></textarea></div>
+<div id="mgWrap"><label class="f" for="nec">¿Qué necesita esta persona de ti para rendir mejor?</label>
+<textarea id="nec"></textarea></div>
+<div id="fbWrap"><label class="f" for="fbm">¿Qué te gustaría que tu manager hiciera más, menos o distinto? Pon un ejemplo.</label>
+<textarea id="fbm"></textarea>
+<p class="hint">Solo RRHH verá tu nombre junto a esta respuesta. Tu manager recibirá únicamente un resumen general con las respuestas de todo su equipo, sin nombres.</p></div>
 <p class="err" id="err" role="alert"></p>
 <div class="row"><button type="button" class="btn" id="send">Enviar evaluación</button><button type="button" class="btn alt" id="back">Volver</button></div>
+</section>
+<section class="card" id="uno" hidden>
+<h2 id="ut"></h2>
+<p class="hint">Regístralo después de la conversación. Primero se escucha: apunta lo que la persona te ha contado.</p>
+<label class="f" for="u_f">Fecha del 1:1</label>
+<input type="date" id="u_f">
+<label class="f" for="u_e">Qué te ha contado la persona</label>
+<textarea id="u_e"></textarea>
+<label class="f" for="u_a">Acuerdos (2 o 3, con fecha)</label>
+<textarea id="u_a"></textarea>
+<p class="err" id="e2" role="alert"></p>
+<div class="row"><button type="button" class="btn" id="usend">Guardar 1:1</button><button type="button" class="btn alt" id="uback">Volver</button></div>
 </section>
 </main>
 <script>
 var API="https://script.google.com/macros/s/AKfycby-NLpbi7Z8MpK9-1K2sdCzOyjO4hxI3eBgXYdbVXyPgt9XmJ4z7Mzk19i57oYB3roU6g/exec";
 var SCALE=[["1","Por debajo"],["2","En desarrollo"],["3","Cumple"],["4","Supera"]];
 var COMMON=[["calidad","Calidad del trabajo"],["plazos","Cumplimiento de plazos"],["comunicacion","Comunicación y colaboración"],["iniciativa","Iniciativa y autonomía"],["aprendizaje","Aprendizaje y mejora"]];
-var BYDEPT={"Finanzas": [["rigor", "Rigor y precisión en las cifras"], ["reporting", "Cierres, previsiones y reporting"], ["control", "Cumplimiento y control interno"]], "People": [["talento", "Atracción y desarrollo del talento"], ["clima", "Cultura y clima del equipo"], ["conflictos", "Escucha y gestión de conflictos"]], "Marketing": [["campanas", "Resultados de campañas frente a objetivos"], ["marca", "Coherencia de marca y mensaje"], ["contenido", "Calidad y creatividad del contenido"]], "Digital": [["kpis", "Resultados frente a KPIs digitales"], ["optimiza", "Análisis de datos y optimización"], ["herramientas", "Dominio de herramientas y medición"]], "Diseño": [["creatividad", "Creatividad y calidad visual"], ["sistema", "Coherencia con el sistema de diseño"], ["iteracion", "Gestión del feedback e iteración"]], "Tecnología": [["codigo", "Calidad del código y revisiones"], ["arquitectura", "Arquitectura y buenas prácticas"], ["fiabilidad", "Fiabilidad y resolución de incidencias"]], "Delivery": [["planificacion", "Planificación y seguimiento de proyectos"], ["riesgos", "Gestión de riesgos y bloqueos"], ["coordinacion", "Coordinación entre equipos y cliente"]], "Revenue": [["pipeline", "Gestión del pipeline y objetivos"], ["negociacion", "Relación con cliente y negociación"], ["forecast", "Previsión y rigor en el CRM"]], "Sector Público": [["normativa", "Conocimiento de normativa y licitaciones"], ["propuestas", "Calidad de propuestas y documentación"], ["instituciones", "Relación con instituciones y clientes públicos"]]};
-var RE=/^[^\s@]+@performanze\.com$/i,S=null,cur=null,busy=false;
+var BYDEPT={"Finanzas": [["rigor", "Rigor y precisión en las cifras"], ["reporting", "Cierres, previsiones y reporting"], ["control", "Cumplimiento y control interno"]], "People": [["talento", "Atracción y desarrollo del talento"], ["clima", "Cultura y clima del equipo"], ["conflictos", "Escucha y gestión de conflictos"]], "Marketing": [["campanas", "Resultados de campañas frente a objetivos"], ["marca", "Coherencia de marca y mensaje"], ["contenido", "Calidad y creatividad del contenido"]], "Digital": [["kpis", "Resultados frente a KPIs digitales"], ["optimiza", "Análisis de datos y optimización"], ["herramientas", "Dominio de herramientas y medición"]], "Diseño": [["creatividad", "Creatividad y calidad visual"], ["sistema", "Coherencia con el sistema de diseño"], ["iteracion", "Gestión del feedback e iteración"]], "Tecnología": [["codigo", "Calidad del código y revisiones"], ["arquitectura", "Arquitectura y buenas prácticas"], ["fiabilidad", "Fiabilidad y resolución de incidencias"]], "Delivery": [["planificacion", "Planificación y seguimiento de proyectos"], ["riesgos", "Gestión de riesgos y bloqueos"], ["coordinacion", "Coordinación entre equipos y cliente"]], "Revenue": [["pipeline", "Gestión del pipeline y objetivos"], ["negociacion", "Relación con cliente y negociación"], ["forecast", "Previsión y rigor en el CRM"]], "Sector Público": [["normativa", "Conocimiento de normativa y licitaciones"], ["propuestas", "Calidad de propuestas y documentación"], ["instituciones", "Relación con instituciones y clientes públicos"]], "Innovación": [["experimentos", "Diseño y ejecución de experimentos"], ["ideas", "Generación y priorización de ideas"], ["adopcion", "Llevar las ideas a producción o al negocio"]], "Abogueo": [["rigor_legal", "Rigor jurídico y precisión"], ["riesgo_legal", "Identificación y gestión de riesgos legales"], ["contratos", "Calidad y plazos en contratos y asesoramiento"]]};
+var RE=/^[^\s@]+@(performanze|abogueo)\.com$/i,S=null,cur=null,busy=false;
 var $=function(i){return document.getElementById(i)};
 function say(id,m){$(id).textContent=m||""}
 async function call(o){
@@ -94,7 +110,7 @@ async function call(o){
 }
 async function entrar(){
   var c=$("correo").value.trim().toLowerCase();say("e1","");
-  if(!RE.test(c)){say("e1","Escribe tu correo de Performanze (nombre@performanze.com).");return}
+  if(!RE.test(c)){say("e1","Escribe tu correo de trabajo (nombre@performanze.com o nombre@abogueo.com).");return}
   $("go").disabled=true;
   try{
     var r=await call({accion:"perfil",correo:c});
@@ -103,13 +119,17 @@ async function entrar(){
   }catch(e){say("e1","No hemos podido conectar. Inténtalo de nuevo en unos segundos.")}
   $("go").disabled=false;
 }
+function est(k){var f=S.fases&&S.fases[k];return f?f.estado:"abierta"}
+function dm(x){var a=String(x).split("-");return a[2]+"/"+a[1]}
+function errTxt(c){var m={no_es_tu_equipo:"Esta persona no figura en tu equipo. Avisa a RRHH.",fase_pronto:"Esta fase todavía no ha abierto.",fase_cerrada:"Esta fase ya está cerrada. Avisa a RRHH si necesitas enviarlo.",faltan_evaluaciones:"Faltan la autoevaluación o tu evaluación de esta persona."};return m[c]||"No hemos podido confirmar el envío. Inténtalo de nuevo; si ya se había guardado, contará la última."}
 function tasks(){
-  var h=S.hecho,t=[{tipo:"auto",correo:S.correo,nombre:S.nombre,depto:S.departamento,hecho:!!h.auto}];
-  S.equipo.forEach(function(p){t.push({tipo:"eq",correo:p.correo,nombre:p.nombre,depto:p.departamento,hecho:h.evaluados.indexOf(p.correo)>=0})});
+  var h=S.hecho,t=[{tipo:"auto",fase:"auto",correo:S.correo,nombre:S.nombre,depto:S.departamento,hecho:!!h.auto}];
+  S.equipo.forEach(function(p){t.push({tipo:"eq",fase:"managers",correo:p.correo,nombre:p.nombre,depto:p.departamento,hecho:h.evaluados.indexOf(p.correo)>=0})});
+  S.equipo.forEach(function(p){t.push({tipo:"uno",fase:"uno",correo:p.correo,nombre:p.nombre,depto:p.departamento,listo:p.listo,hecho:h.uno.indexOf(p.correo)>=0})});
   return t;
 }
 function panel(msg){
-  $("login").hidden=true;$("form").hidden=true;$("panel").hidden=false;
+  $("login").hidden=true;$("form").hidden=true;$("uno").hidden=true;$("panel").hidden=false;
   $("hola").textContent="Hola, "+S.nombre;
   var T=tasks(),n=T.filter(function(x){return !x.hecho}).length;
   $("resta").textContent=n?"Te quedan "+n+" por enviar.":"Has terminado todo. Gracias.";
@@ -117,20 +137,26 @@ function panel(msg){
   var box=$("tasks");box.textContent="";
   T.forEach(function(t){
     var r=document.createElement("div");r.className="task";
-    var l=document.createElement("div");l.textContent=(t.tipo==="auto"?"Mi autoevaluación":"Evaluar a "+t.nombre)+" · "+t.depto;
-    var s=document.createElement("div");
-    if(t.hecho){s.textContent="✔ Enviada";s.className="done"}
-    else{var b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Empezar";b.addEventListener("click",function(){empezar(t)});s.appendChild(b)}
+    var l=document.createElement("div");
+    l.textContent=t.tipo==="auto"?"Mi autoevaluación · "+t.depto:(t.tipo==="eq"?"Evaluar a "+t.nombre+" · "+t.depto:"1:1 con "+t.nombre);
+    var s=document.createElement("div"),e=est(t.fase),f=S.fases&&S.fases[t.fase];
+    if(t.hecho){s.textContent=t.tipo==="uno"?"✔ Registrado":"✔ Enviada";s.className="done"}
+    else if(e==="pronto"){s.textContent="Abre el "+dm(f.desde);s.className="hint"}
+    else if(e==="cerrada"){s.textContent="Cerrada el "+dm(f.hasta);s.className="hint"}
+    else if(t.tipo==="uno"&&!t.listo){s.textContent="Esperando las dos evaluaciones";s.className="hint"}
+    else{var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=t.tipo==="uno"?"Registrar":"Empezar";b.addEventListener("click",function(){empezar(t)});s.appendChild(b)}
     r.appendChild(l);r.appendChild(s);box.appendChild(r);
   });
 }
 function empezar(t){
+  if(t.tipo==="uno"){cur=t;$("panel").hidden=true;$("uno").hidden=false;$("ut").textContent="1:1 con "+t.nombre;["u_f","u_e","u_a"].forEach(function(i){$(i).value=""});say("e2","");window.scrollTo(0,0);return}
   if(!BYDEPT[t.depto]){say("okmsg","El departamento «"+t.depto+"» no está reconocido. Avisa a RRHH.");$("okmsg").style.color="var(--bad)";return}
   cur=t;$("panel").hidden=true;$("form").hidden=false;
   $("ft").textContent=t.tipo==="auto"?"Tu autoevaluación":"Evaluación de "+t.nombre;
   $("fh").textContent=t.depto+". Puntúa de 1 a 4 y añade ejemplos concretos.";
-  $("fbWrap").hidden=t.tipo!=="auto";
-  ["fort","mej","obj","fbm"].forEach(function(i){$(i).value=""});
+  $("fbWrap").hidden=t.tipo!=="auto"||!S.tieneManager;
+  $("mgWrap").hidden=t.tipo==="auto";
+  ["fort","mej","obj","fbm","nec"].forEach(function(i){$(i).value=""});
   say("err","");questions();window.scrollTo(0,0);
 }
 function questions(){
@@ -146,7 +172,8 @@ function questions(){
       l.appendChild(i);l.appendChild(b);l.appendChild(document.createTextNode(o[1]));s.appendChild(l);
     });
     w.appendChild(s);
-    var t=document.createElement("textarea");t.name=q[0];t.setAttribute("aria-label","Ejemplo para "+q[1]);t.placeholder="Ejemplo concreto";
+    if(cur.tipo==="eq"){var nl=document.createElement("label");nl.className="na";var ni=document.createElement("input");ni.type="radio";ni.name=q[0];ni.value="NA";nl.appendChild(ni);nl.appendChild(document.createTextNode(" No tengo información suficiente"));w.appendChild(nl)}
+    var t=document.createElement("textarea");t.name=q[0];t.setAttribute("aria-label","Ejemplo para "+q[1]);t.placeholder="Qué pasó, qué hizo y qué resultado tuvo";
     w.appendChild(t);box.appendChild(w);
   });
 }
@@ -154,7 +181,7 @@ function collect(){
   var scores={},ej={},ok=true,need=false;
   document.querySelectorAll("#qs .q").forEach(function(q){
     var c=q.querySelector("input:checked"),t=q.querySelector("textarea"),k=t.name;
-    if(c)scores[k]=Number(c.value);else ok=false;
+    if(c){if(c.value!=="NA")scores[k]=Number(c.value)}else ok=false;
     ej[k]=t.value.trim();
     if(c&&(c.value==="1"||c.value==="4")&&!ej[k])need=true;
   });
@@ -165,11 +192,13 @@ async function enviar(){
   var c=collect();
   if(!c.ok){say("err","Falta puntuar de 1 a 4 en alguna pregunta.");return}
   if(c.need){say("err","Añade un ejemplo en las preguntas con nota 1 o 4.");return}
+  if(!Object.keys(c.scores).length){say("err","Puntúa al menos una competencia.");return}
   var auto=cur.tipo==="auto",f=$("fort").value.trim(),m=$("mej").value.trim(),o=$("obj").value.trim(),b=$("fbm").value.trim();
-  if(!f||!m||!o||(auto&&!b)){say("err","Rellena todas las preguntas del final.");return}
+  var nec=$("nec").value.trim();
+  if(!f||!m||!o||(auto&&S.tieneManager&&!b)||(!auto&&!nec)){say("err","Rellena todas las preguntas del final.");return}
   busy=true;$("send").disabled=true;
   try{
-    var r=await call({accion:"enviar",rol:auto?"empleado":"manager",correo:S.correo,correo_evaluado:cur.correo,ts:new Date().toISOString(),scores:c.scores,ejemplos:c.ej,fortalezas:f,mejorar:m,objetivos:o,feedback_manager:auto?b:""});
+    var r=await call({accion:"enviar",rol:auto?"empleado":"manager",correo:S.correo,correo_evaluado:cur.correo,ts:new Date().toISOString(),scores:c.scores,ejemplos:c.ej,fortalezas:f,mejorar:m,objetivos:o,feedback_manager:auto?b:"",necesita_de_ti:auto?"":nec});
     if(!r.ok)throw new Error(r.error||"x");
     var p=await call({accion:"perfil",correo:S.correo});
     if(!p.ok)throw new Error("x");
@@ -178,7 +207,7 @@ async function enviar(){
     if(!d||!d.hecho)throw new Error("x");
     panel("Recibido: "+(auto?"tu autoevaluación":"la evaluación de "+cur.nombre)+".");window.scrollTo(0,0);
   }catch(e){
-    say("err",e.message==="no_es_tu_equipo"?"Esta persona no figura en tu equipo. Avisa a RRHH.":"No hemos podido confirmar el envío. Inténtalo de nuevo; si ya se había guardado, contará la última.");
+    say("err",errTxt(e.message));
   }
   busy=false;$("send").disabled=false;
 }
@@ -186,6 +215,21 @@ $("go").addEventListener("click",entrar);
 $("correo").addEventListener("keydown",function(e){if(e.key==="Enter")entrar()});
 $("send").addEventListener("click",enviar);
 $("back").addEventListener("click",function(){panel("")});
+async function guardarUno(){
+  if(busy)return;say("e2","");
+  var f=$("u_f").value,e=$("u_e").value.trim(),a=$("u_a").value.trim();
+  if(!f||!e||!a){say("e2","Rellena la fecha, lo que has escuchado y los acuerdos.");return}
+  busy=true;$("usend").disabled=true;
+  try{
+    var r=await call({accion:"uno",correo:S.correo,correo_persona:cur.correo,fecha:f,escuchado:e,acuerdos:a});
+    if(!r.ok)throw new Error(r.error||"x");
+    var p=await call({accion:"perfil",correo:S.correo});if(!p.ok)throw new Error("x");
+    p.correo=S.correo;S=p;panel("Registrado: 1:1 con "+cur.nombre+".");
+  }catch(x){say("e2",errTxt(x.message))}
+  busy=false;$("usend").disabled=false;
+}
+$("usend").addEventListener("click",guardarUno);
+$("uback").addEventListener("click",function(){panel("")});
 </script>
 </body>
 </html>
